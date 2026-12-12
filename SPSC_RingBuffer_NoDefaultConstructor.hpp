@@ -16,7 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <new>
+#include <new> //placement new
 #include <stdexcept>
 #include <utility>
 
