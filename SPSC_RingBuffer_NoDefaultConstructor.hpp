@@ -123,14 +123,17 @@ public:
         while (read != write)
         {
             // OPTION 2:
+            // Destroy object
             // _t_buffer[read].~T();
 
             // OPTION 3 (ACTIVE)
+            // Destroy object
             std::destroy_at(&_t_buffer[read]);
 
             read = (read + 1) & _mask;
         }
 
+        //Release memory 
         ::operator delete(_t_buffer, std::align_val_t(alignof(T)));
     }
     
@@ -155,9 +158,11 @@ public:
         // _t_buffer[writeIndex] = data;
 
         // OPTION 2:
+        //Construct object
         // new (&_t_buffer[writeIndex]) T(data);
 
-        // OPTION 3 (ACTIVE) => Need copy constructor()
+        // OPTION 3 (ACTIVE) => Need copy 
+        //Construct object
         std::construct_at(&_t_buffer[writeIndex], data);
 
         _writeIndex.store(nextWriteIndex, std::memory_order_release);
@@ -176,6 +181,7 @@ public:
         }
 
         // OPTION 2:
+        //Construct object
         // new (&_t_buffer[writeIndex]) T(std::move(data));
         // OPTION 3 (ACTIVE) => Need move constructor()
         std::construct_at(&_t_buffer[writeIndex], std::move(data));
@@ -198,9 +204,11 @@ public:
         data = std::move(_t_buffer[readIndex]);
 
         // OPTION 2:
+        // Destroy object
         // _t_buffer[readIndex].~T();
 
         // OPTION 3 (ACTIVE): 
+        // Destroy object
         std::destroy_at(&_t_buffer[readIndex]);
 
         const std::size_t nextReadIndex = (readIndex + 1) & _mask;
